@@ -7,6 +7,10 @@ import id.ac.unsil.smartkebun.domain.enums.StatusRekomendasi;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
+/**
+ * Rekomendasi tindakan untuk satu bedeng. Encapsulation: atribut private; status dan
+ * prioritas hanya berubah lewat terapkan(), abaikan(), dan naikkanPrioritas().
+ */
 @Entity
 public class Rekomendasi {
 
@@ -52,15 +56,17 @@ public class Rekomendasi {
     }
 
     public void terapkan() {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        this.status = StatusRekomendasi.DITERAPKAN;
     }
 
     public void abaikan() {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        this.status = StatusRekomendasi.DIABAIKAN;
     }
 
+    /** Naik satu tingkat; berhenti di KRITIS. */
     public void naikkanPrioritas() {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        Prioritas[] semua = Prioritas.values();
+        this.prioritas = semua[Math.min(prioritas.ordinal() + 1, semua.length - 1)];
     }
 
     public Long getId() { return id; }
