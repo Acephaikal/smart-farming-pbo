@@ -2,11 +2,15 @@ package id.ac.unsil.smartkebun.domain;
 
 import java.time.LocalDateTime;
 
-/** Value object (bukan entitas): potret kondisi lingkungan satu bedeng pada satu waktu. */
 public class KondisiLingkungan {
 
-    private final double kelembapanTanah; // persen
-    private final double suhuUdara;       // derajat Celsius
+    private static final double BATAS_SUHU_EKSTREM = 35.0;
+    private static final double ET0_MINIMUM = 2.0;
+    private static final double ET0_KOEFISIEN_SUHU = 0.25;
+    private static final double ET0_KONSTANTA = 3.0;
+
+    private final double kelembapanTanah;
+    private final double suhuUdara;
     private final boolean hujan;
     private final LocalDateTime waktu;
 
@@ -17,13 +21,35 @@ public class KondisiLingkungan {
         this.waktu = waktu;
     }
 
-    /** BR-10: suhu ekstrem. */
     public boolean isSuhuEkstrem() {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        return suhuUdara > BATAS_SUHU_EKSTREM;
     }
 
-    public double getKelembapanTanah() { return kelembapanTanah; }
-    public double getSuhuUdara() { return suhuUdara; }
-    public boolean isHujan() { return hujan; }
-    public LocalDateTime getWaktu() { return waktu; }
+    public double getEt0() {
+        return Math.max(ET0_MINIMUM, ET0_KOEFISIEN_SUHU * suhuUdara - ET0_KONSTANTA);
+    }
+
+    public double getKelembapanTanah() {
+        return kelembapanTanah;
+    }
+
+    public double getSuhuUdara() {
+        return suhuUdara;
+    }
+
+    public boolean isHujan() {
+        return hujan;
+    }
+
+    public LocalDateTime getWaktu() {
+        return waktu;
+    }
+
+    @Override
+    public String toString() {
+        return "KondisiLingkungan{kelembapanTanah=" + kelembapanTanah
+                + ", suhuUdara=" + suhuUdara
+                + ", hujan=" + hujan
+                + ", waktu=" + waktu + '}';
+    }
 }
