@@ -1,5 +1,4 @@
-package id.ac.unsil.smartkebun.domain.enums;
+package id.ac.unsil.smartkebun.domain.enumerasi;
 
-public enum StatusPerangkat {
-    AKTIF, ERROR, OFFLINE, NONAKTIF
-}
+/** Status operasional perangkat IoT. */
+public enum StatusPerangkat { AKTIF, NONAKTIF, ERROR, OFFLINE }

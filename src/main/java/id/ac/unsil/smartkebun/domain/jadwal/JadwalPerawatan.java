@@ -25,6 +25,8 @@ public abstract class JadwalPerawatan {
     @Enumerated(EnumType.STRING)
     private StatusJadwal status = StatusJadwal.TERJADWAL;
 
+    private String catatan;
+
     protected JadwalPerawatan() {
     }
 
@@ -39,12 +41,25 @@ public abstract class JadwalPerawatan {
     public abstract boolean bolehDijalankan(KondisiLingkungan kondisi, LocalDateTime sekarang);
 
     public void tandaiSelesai() {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        this.status = StatusJadwal.SELESAI;
+    }
+
+    public void tandaiDilewati(String alasan) {
+        this.status = StatusJadwal.DILEWATI;
+        this.catatan = alasan;
+    }
+
+    public void tandaiGagal(String alasan) {
+        this.status = StatusJadwal.GAGAL;
+        this.catatan = alasan;
     }
 
     public Long getId() { return id; }
     public Bedeng getBedeng() { return bedeng; }
     public LocalDateTime getWaktuRencana() { return waktuRencana; }
+    protected void setWaktuRencana(LocalDateTime waktuRencana) { this.waktuRencana = waktuRencana; }
     public StatusJadwal getStatus() { return status; }
-    protected void setStatus(StatusJadwal status) { this.status = status; }
+    public void setStatus(StatusJadwal status) { this.status = status; }
+    public String getCatatan() { return catatan; }
+    public void setCatatan(String catatan) { this.catatan = catatan; }
 }
