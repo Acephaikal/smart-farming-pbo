@@ -1,11 +1,14 @@
 package id.ac.unsil.smartkebun.domain.perangkat;
 
+import id.ac.unsil.smartkebun.domain.enums.AksiAktuator;
+import id.ac.unsil.smartkebun.domain.enums.SumberPemicu;
 import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
 
-/** Catatan satu siklus nyala aktuator (UC-13). */
+/** Catatan setiap aksi NYALA/MATI aktuator. Immutable; hanya {@link AktuatorPenyiram} yang membuatnya. */
 @Entity
-@Table(name = "log_aktuator")
+@Table(name = "log_aktuator", indexes = @Index(name = "idx_log_aktuator_waktu", columnList = "aktuator_id, waktu_eksekusi"))
 public class LogAktuator {
 
     @Id
@@ -13,34 +16,48 @@ public class LogAktuator {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "aktuator_id")
+    @JoinColumn(name = "aktuator_id", nullable = false)
     private AktuatorPenyiram aktuator;
 
-    private LocalDateTime waktuNyala;
-    private LocalDateTime waktuMati;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "aksi", nullable = false, length = 10)
+    private AksiAktuator aksi;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sumber_pemicu", nullable = false, length = 20)
+    private SumberPemicu sumberPemicu;
+
+    @Column(name = "durasi_menit", nullable = false)
     private int durasiMenit;
-    private Double volumeLiter;
+
+    @Column(name = "estimasi_volume_liter", nullable = false)
+    private double estimasiVolumeLiter;
+
+    @Column(name = "waktu_eksekusi", nullable = false)
+    private LocalDateTime waktuEksekusi;
+
+    @Column(name = "keterangan", length = 255)
     private String keterangan;
 
-    protected LogAktuator() {
-    }
+    protected LogAktuator() { }
 
-    public LogAktuator(AktuatorPenyiram aktuator, LocalDateTime waktuNyala, int durasiMenit) {
+    LogAktuator(AktuatorPenyiram aktuator, AksiAktuator aksi, SumberPemicu sumberPemicu, int durasiMenit,
+                double estimasiVolumeLiter, LocalDateTime waktuEksekusi, String keterangan) {
         this.aktuator = aktuator;
-        this.waktuNyala = waktuNyala;
+        this.aksi = aksi;
+        this.sumberPemicu = sumberPemicu;
         this.durasiMenit = durasiMenit;
-    }
-
-    /** Tutup log saat aktuator mati. */
-    public void tutup(LocalDateTime waktuMati, double volumeLiter, String keterangan) {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        this.estimasiVolumeLiter = estimasiVolumeLiter;
+        this.waktuEksekusi = waktuEksekusi;
+        this.keterangan = keterangan;
     }
 
     public Long getId() { return id; }
     public AktuatorPenyiram getAktuator() { return aktuator; }
-    public LocalDateTime getWaktuNyala() { return waktuNyala; }
-    public LocalDateTime getWaktuMati() { return waktuMati; }
+    public AksiAktuator getAksi() { return aksi; }
+    public SumberPemicu getSumberPemicu() { return sumberPemicu; }
     public int getDurasiMenit() { return durasiMenit; }
-    public Double getVolumeLiter() { return volumeLiter; }
+    public double getEstimasiVolumeLiter() { return estimasiVolumeLiter; }
+    public LocalDateTime getWaktuEksekusi() { return waktuEksekusi; }
     public String getKeterangan() { return keterangan; }
 }

@@ -6,28 +6,26 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 
 @Entity
-@DiscriminatorValue("SENSOR_TANAH")
+@DiscriminatorValue(SensorTanah.TIPE)
 public class SensorTanah extends Sensor {
+    public static final String TIPE = "SENSOR_TANAH";
 
-    protected SensorTanah() {
+    protected SensorTanah() { }
+
+    public SensorTanah(String kodePerangkat) {
+        this(kodePerangkat, "Sensor Kelembapan " + kodePerangkat);
     }
 
-    public SensorTanah(String kode) {
-        super(kode, 0.0, 100.0);
-    }
-
-    @Override
-    public String getTipe() {
-        return "SENSOR_TANAH";
-    }
-
-    @Override
-    public JenisBesaran getJenisBesaran() {
-        return JenisBesaran.KELEMBAPAN_TANAH;
+    public SensorTanah(String kodePerangkat, String namaPerangkat) {
+        super(kodePerangkat, namaPerangkat, "%", 0, 100);
     }
 
     @Override
-    public double baca(KondisiLingkungan kondisi) {
-        return kondisi.getKelembapanTanah();
-    }
+    public double baca(KondisiLingkungan kondisi) { return kondisi.getKelembapanTanah(); }
+
+    @Override
+    public JenisBesaran getJenisBesaran() { return JenisBesaran.KELEMBAPAN_TANAH; }
+
+    @Override
+    public String getTipe() { return TIPE; }
 }
