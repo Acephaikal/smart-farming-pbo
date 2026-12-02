@@ -16,7 +16,6 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/** Halaman Thymeleaf: panel aktuator, manajemen jadwal penyiraman, dan riwayat log. */
 @Controller
 public class JadwalPageController {
     private static final DateTimeFormatter INPUT_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
@@ -30,9 +29,6 @@ public class JadwalPageController {
         this.penjadwalanService = penjadwalanService;
         this.clock = clock;
     }
-
-    @GetMapping("/")
-    public String beranda() { return "redirect:/jadwal"; }
 
     @GetMapping("/jadwal")
     public String halaman(Model model) {
