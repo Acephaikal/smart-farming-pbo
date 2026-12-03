@@ -13,7 +13,8 @@ SmartKebun memantau kelembapan tanah dan suhu tiap bedeng, memberi rekomendasi t
 - Penjadwalan penyiraman otomatis (diperiksa setiap 1 menit) dengan aturan: dilewati saat hujan atau tanah sudah cukup basah, ditunda ke 16.30 bila jatuh pada 11.00–14.00 kecuali kondisi KRITIS.
 - Kontrol aktuator penyiram secara manual dan pencatatan log setiap aksi NYALA/MATI.
 - Rekomendasi berprioritas berbasis Strategy pattern, dengan pencegahan duplikat dalam 1 jam.
-- Dashboard status bedeng berwarna (hijau OPTIMAL, kuning WASPADA, merah KRITIS) dan riwayat tindakan.
+- Dashboard status bedeng berwarna (hijau OPTIMAL, kuning WASPADA, merah KRITIS) dengan skor kesehatan kebun, sorotan rekomendasi paling mendesak, kartu ringkasan, dan grafik mini kelembapan per bedeng.
+- Riwayat tindakan dengan filter, pencarian, dan ringkasan jumlah diterapkan/diabaikan.
 
 Daftar lengkap aturan bisnis BR-01 s.d. BR-16 ada di [`docs/KICKOFF.md`](docs/KICKOFF.md).
 
