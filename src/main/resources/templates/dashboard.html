@@ -6,17 +6,22 @@
 <title>SmartKebun · Dashboard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="/css/app.css">
+<link rel="stylesheet" href="/css/smartkebun.css">
 </head>
 <body>
 <header class="atas">
   <a class="merek" href="/"><span class="logo">🌱</span><span><b>SmartKebun</b><small>Smart Farming Management</small></span></a>
+<header class="atas"><div class="isi">
+  <a class="merek" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="#2E8B57"/><path d="M12 28c0-9 6-15 17-16-1 10-7 16-17 16z" fill="#fff"/><path d="M12 28c4-5 8-8 13-11" stroke="#2E8B57" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><b>SmartKebun</b><small>Smart Farming Management System</small></span></a>
   <nav aria-label="Menu utama">
     <a href="/" aria-current="page">Dashboard</a>
     <a href="/riwayat">Riwayat</a>
     <a href="/jadwal">Jadwal</a>
   </nav>
-</header>
+</div></header>
 <main>
+  <h1>Dashboard kebun</h1>
+  <p id="info" class="sub">Memuat data kebun…</p>
   <section class="hero" aria-label="Ringkasan kebun">
     <div>
       <div class="sapa" id="sapa">Selamat datang</div>
@@ -48,6 +53,11 @@
   <h2>💡 Rekomendasi tindakan <span class="hitung" id="n-rek">0</span></h2>
   <section id="rekomendasi" class="rek-daftar" aria-live="polite"></section>
   <p id="info"></p>
+  <section id="ringkasan" class="ringkasan" aria-label="Ringkasan"></section>
+  <h2>Kondisi bedeng</h2>
+  <section id="bedeng" class="grid" aria-live="polite"></section>
+  <h2>Rekomendasi tindakan</h2>
+  <section id="rekomendasi" class="daftar" aria-live="polite"></section>
 </main>
 <footer class="kaki">SmartKebun · UAS Pemrograman Berorientasi Objek · Universitas Siliwangi 2026</footer>
 <div class="toast" id="toast" role="status"></div>
