@@ -107,6 +107,7 @@ public class PenjadwalanService {
 
         KondisiLingkungan kondisi = kondisiOpt.get();
         jadwal.eksekusi(kondisi, sekarang);
+        jadwal.ambilLogPenyalaan().ifPresent(aktuatorService::simpanLog); // BR-07: setiap siklus siram otomatis tercatat
         jadwalRepository.save(jadwal);
     }
 

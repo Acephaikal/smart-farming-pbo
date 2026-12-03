@@ -17,7 +17,6 @@ import id.ac.unsil.smartkebun.domain.exception.SmartFarmException;
 import id.ac.unsil.smartkebun.service.AktuatorService;
 import id.ac.unsil.smartkebun.service.PenjadwalanService;
 
-/** Halaman Thymeleaf: panel aktuator, manajemen jadwal penyiraman, dan riwayat log. */
 @Controller
 public class JadwalPageController {
     private static final DateTimeFormatter INPUT_DATETIME = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm");
