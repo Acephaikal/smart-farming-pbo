@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/** BR-01, BR-02, BR-14: sensor ERROR atau OFFLINE, minta pengguna mengecek perangkat. */
 @Component
 public class AturanSensor implements AturanRekomendasi {
 

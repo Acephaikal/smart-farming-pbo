@@ -107,6 +107,7 @@ public class PenjadwalanService {
 
         KondisiLingkungan kondisi = kondisiOpt.get();
         jadwal.eksekusi(kondisi, sekarang);
+        jadwal.ambilLogPenyalaan().ifPresent(aktuatorService::simpanLog); // BR-07: setiap siklus siram otomatis tercatat
         jadwalRepository.save(jadwal);
     }
 
@@ -137,6 +138,15 @@ public class PenjadwalanService {
 
     @Transactional
     public JadwalPenyiraman tambahJadwal(Long bedengId, LocalDateTime waktu, double targetKelembapan, int durasiMaksimalMenit) {
+        if (waktu == null) {
+            throw new SmartFarmException("Waktu jadwal wajib diisi.");
+        }
+        if (Double.isNaN(targetKelembapan) || targetKelembapan <= 0 || targetKelembapan > 100) {
+            throw new SmartFarmException("Target kelembapan harus di antara 1 dan 100 persen.");
+        }
+        if (durasiMaksimalMenit < 1 || durasiMaksimalMenit > AktuatorPenyiram.MAKS_DURASI_MENIT) {
+            throw new SmartFarmException("Durasi maksimal harus 1–" + AktuatorPenyiram.MAKS_DURASI_MENIT + " menit.");
+        }
         Bedeng bedeng = bedengRepository.findById(bedengId)
             .orElseThrow(() -> new SmartFarmException("Bedeng dengan ID " + bedengId + " tidak ditemukan."));
         cariAktuatorBedeng(bedeng)

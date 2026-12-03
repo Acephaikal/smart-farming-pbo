@@ -209,4 +209,35 @@ class PerangkatDanJadwalTest {
         s.tandaiAktif(T0);
         assertEquals(StatusPerangkat.NONAKTIF, s.getStatus());
     }
+
+    @Test
+    void eksekusiPenyiramanOtomatisMenghasilkanLogSumberOtomatisSekali() {
+        Bedeng b = buatBedeng("Bedeng Log");
+        AktuatorPenyiram a = new AktuatorPenyiram("AKT-1", "Penyiram", 20);
+        b.pasangPerangkat(a);
+
+        JadwalPenyiraman j = new JadwalPenyiraman(b, T0, 65.0, 15);
+        j.eksekusi(kondisi(45.0, 27.0), T0);
+
+        Optional<LogAktuator> log = j.ambilLogPenyalaan();
+        assertTrue(log.isPresent());
+        assertEquals(AksiAktuator.NYALA, log.get().getAksi());
+        assertEquals(SumberPemicu.OTOMATIS, log.get().getSumberPemicu());
+        assertEquals(T0, log.get().getWaktuEksekusi());
+        assertTrue(j.ambilLogPenyalaan().isEmpty(), "log hanya diambil satu kali");
+    }
+
+    @Test
+    void jamEmpatBelasTepatBukanLagiJamTerlarang() {
+        Bedeng b = buatBedeng("Bedeng 14");
+        AktuatorPenyiram a = new AktuatorPenyiram("AKT-1", "Penyiram", 20);
+        b.pasangPerangkat(a);
+
+        LocalDateTime jam14 = LocalDateTime.of(2026, 11, 30, 14, 0);
+        JadwalPenyiraman j = new JadwalPenyiraman(b, jam14, 70.0, 15);
+        j.eksekusi(new KondisiLingkungan(50.0, 31.0, false, jam14), jam14);
+
+        assertEquals(StatusJadwal.BERJALAN, j.getStatus());
+        assertTrue(a.isMenyala());
+    }
 }
