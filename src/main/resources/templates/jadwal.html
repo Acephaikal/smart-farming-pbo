@@ -4,12 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartKebun · Jadwal &amp; Aktuator</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="/css/app.css">
+<style>
+:root{--bg:#EDF1EC;--kartu:#FFFFFF;--teks:#1D2A23;--redup:#5B6B61;--garis:#CBD5CD;--aksen:#23553A;--aksen-teks:#FFFFFF;
+  --ok:#2F7D4E;--ok-bg:#E1F1E7;--waspada:#B8791A;--waspada-bg:#FAEED6;--kritis:#B3261E;--kritis-bg:#F8DEDB;--netral-bg:#E4E9E5;--biru:#1F5FA8;--biru-bg:#DCE8F6}
+@media (prefers-color-scheme: dark){:root{--bg:#141B17;--kartu:#1D2722;--teks:#E7EEE9;--redup:#9DB0A4;--garis:#33423A;--aksen:#8FD3AB;--aksen-teks:#10261A;
+  --ok:#6CC38E;--ok-bg:#1F3A2A;--waspada:#E3A94B;--waspada-bg:#3D2F14;--kritis:#F08A82;--kritis-bg:#41201D;--netral-bg:#26322C;--biru:#8DB8EC;--biru-bg:#1F3350}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--teks);line-height:1.5}
+header.atas{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;padding:20px clamp(16px,4vw,40px);border-bottom:1px solid var(--garis)}
+header.atas h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}
+nav a{margin-right:18px;text-decoration:none;font-weight:600;color:var(--redup)}
+nav a:hover{color:var(--teks)}
+nav a[aria-current="page"]{color:var(--teks);border-bottom:2px solid var(--aksen);padding-bottom:2px}
+main{padding:24px clamp(16px,4vw,40px) 48px;max-width:1180px;margin:0 auto}
+h2{font-size:1.1rem;margin:32px 0 12px}
+h2:first-of-type{margin-top:0}
+.pesan{padding:10px 14px;border-radius:6px;margin-bottom:16px;border:1px solid}
+.pesan.sukses{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.pesan.galat{background:var(--kritis-bg);color:var(--kritis);border-color:var(--kritis)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.kartu{background:var(--kartu);border:1px solid var(--garis);border-left:8px solid var(--garis);border-radius:6px;padding:16px}
+.kartu.OPTIMAL{border-left-color:var(--ok)}.kartu.WASPADA{border-left-color:var(--waspada)}.kartu.KRITIS{border-left-color:var(--kritis)}
+.judul{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.status{font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--netral-bg);color:var(--redup)}
+.status.OPTIMAL{background:var(--ok-bg);color:var(--ok)}.status.WASPADA{background:var(--waspada-bg);color:var(--waspada)}.status.KRITIS{background:var(--kritis-bg);color:var(--kritis)}
+.angka{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:12px 0;font-size:.92rem}
+.angka span{color:var(--redup)}
+.aktuator{font-size:.92rem;margin-bottom:10px}
+.aktuator .nyala{color:var(--biru);font-weight:700}
+form.baris{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0}
+label{font-size:.85rem;color:var(--redup)}
+input,select{font:inherit;padding:6px 10px;border:1px solid var(--garis);border-radius:6px;background:var(--kartu);color:var(--teks)}
+input[type=number]{width:84px}
+button{font:inherit;font-weight:600;padding:6px 14px;border-radius:6px;border:1px solid var(--aksen);background:var(--aksen);color:var(--aksen-teks);cursor:pointer}
+button.sekunder{background:transparent;color:var(--aksen)}
+button.bahaya{background:transparent;color:var(--kritis);border-color:var(--kritis)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.panel-form{background:var(--kartu);border:1px solid var(--garis);border-radius:6px;padding:16px}
+.panel-form form.baris{gap:12px 16px;align-items:flex-end}
+.panel-form .kolom{display:flex;flex-direction:column;gap:2px}
+.tabel{overflow-x:auto;background:var(--kartu);border:1px solid var(--garis);border-radius:6px}
+table{border-collapse:collapse;width:100%;min-width:680px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--garis);vertical-align:top}
+th{font-size:.85rem;color:var(--redup)}
+tr:last-child td{border-bottom:0}
+.badge{font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:4px;white-space:nowrap;background:var(--netral-bg);color:var(--teks)}
+.text-bg-secondary{background:var(--netral-bg);color:var(--teks)}
+.text-bg-primary{background:var(--biru-bg);color:var(--biru)}
+.text-bg-success{background:var(--ok-bg);color:var(--ok)}
+.text-bg-warning{background:var(--waspada-bg);color:var(--waspada)}
+.text-bg-danger{background:var(--kritis-bg);color:var(--kritis)}
+.kosong{padding:18px;color:var(--redup)}
+.catatan{color:var(--redup);font-size:.85rem;margin-top:8px}
+</style>
 </head>
 <body>
 <header class="atas">
-  <a class="merek" href="/"><span class="logo">🌱</span><span><b>SmartKebun</b><small>Smart Farming Management</small></span></a>
+  <h1>SmartKebun</h1>
   <nav aria-label="Menu utama">
     <a href="/">Dashboard</a>
     <a href="/riwayat">Riwayat</a>
@@ -20,7 +72,7 @@
   <div class="pesan sukses" role="status" th:if="${sukses}" th:text="${sukses}"></div>
   <div class="pesan galat" role="alert" th:if="${galat}" th:text="${galat}"></div>
 
-  <h2>🚰 Panel kontrol aktuator</h2>
+  <h2>Panel kontrol aktuator</h2>
   <div class="grid">
     <div class="kartu" th:each="p : ${panel}" th:classappend="${p.statusKondisi()}">
       <div class="judul">
@@ -41,7 +93,6 @@
               th:text="'· MENYALA' + (${p.sisaMenit() != null} ? ', sisa ' + ${p.sisaMenit()} + ' menit' : '')">· MENYALA</span>
         <span th:unless="${p.menyala()}">· mati</span>
       </div>
-      <div class="air" th:if="${p.adaAktuator()}" th:classappend="${p.menyala()} ? '' : 'mati'"><i></i></div>
       <div class="aktuator" th:unless="${p.adaAktuator()}">Bedeng ini belum memiliki aktuator penyiram.</div>
 
       <form class="baris" method="post" th:if="${p.adaAktuator() and !p.menyala()}"
@@ -58,7 +109,7 @@
   </div>
   <p class="kosong" th:if="${#lists.isEmpty(panel)}">Belum ada bedeng.</p>
 
-  <h2>🗓️ Tambah jadwal penyiraman</h2>
+  <h2>Tambah jadwal penyiraman</h2>
   <div class="panel-form">
     <form class="baris" method="post" th:action="@{/jadwal/tambah}">
       <div class="kolom">
@@ -84,7 +135,7 @@
     <p class="catatan">Aturan otomatis: dilewati bila hujan atau kelembapan sudah cukup; pukul 11.00–14.00 ditunda ke 16.30 kecuali kondisi KRITIS.</p>
   </div>
 
-  <h2>📋 Daftar jadwal</h2>
+  <h2>Daftar jadwal</h2>
   <div class="tabel">
     <table>
       <thead><tr><th>Jenis</th><th>Bedeng</th><th>Waktu</th><th>Status</th><th>Target</th><th>Durasi maks.</th><th>Catatan</th><th></th></tr></thead>
@@ -108,7 +159,7 @@
     <div class="kosong" th:if="${#lists.isEmpty(jadwalList)}">Belum ada jadwal. Tambahkan lewat formulir di atas.</div>
   </div>
 
-  <h2>🧾 Log aktuator terbaru</h2>
+  <h2>Log aktuator terbaru</h2>
   <div class="tabel">
     <table>
       <thead><tr><th>Waktu</th><th>Aktuator</th><th>Bedeng</th><th>Aksi</th><th>Sumber</th><th>Durasi</th><th>Volume (L)</th><th>Keterangan</th></tr></thead>
@@ -128,6 +179,5 @@
     <div class="kosong" th:if="${#lists.isEmpty(logList)}">Belum ada aksi aktuator tercatat.</div>
   </div>
 </main>
-<footer class="kaki">SmartKebun · UAS Pemrograman Berorientasi Objek · Universitas Siliwangi 2026</footer>
 </body>
 </html>
