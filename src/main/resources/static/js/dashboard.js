@@ -1,26 +1,11 @@
 (function () {
-  "use strict";
-
-  var INTERVAL_MS = 5000; // polling tiap 5 detik (NFR-01)
-  var elBedeng = document.getElementById("bedeng");
-  var elRek = document.getElementById("rekomendasi");
-  var elInfo = document.getElementById("info");
-  var elGalat = document.getElementById("galat");
-
-  var LABEL_STATUS = {
-    OPTIMAL: "Optimal",
-    WASPADA: "Waspada",
-    KRITIS: "Kritis",
-    BELUM_ADA_DATA: "Menunggu data",
-  };
-  var LABEL_JENIS = {
-    SIRAM: "Siram",
-    TUNDA_SIRAM: "Tunda siram",
-    PUPUK: "Pupuk",
-    TUNDA_PUPUK: "Tunda pupuk",
-    NAUNGI: "Naungi",
-    PANEN: "Panen",
-    CEK_PERANGKAT: "Cek perangkat",
+  'use strict';
+  var INTERVAL_MS = 5000; // polling tiap 5 detik
+  var $ = function (id) { return document.getElementById(id); };
+  var LABEL = { OPTIMAL: 'Optimal', WASPADA: 'Waspada', KRITIS: 'Kritis', BELUM_ADA_DATA: 'Menunggu data' };
+  var JENIS = {
+    SIRAM: ['💧', 'Siram'], TUNDA_SIRAM: ['⏸️', 'Tunda siram'], PUPUK: ['🌱', 'Pupuk'], TUNDA_PUPUK: ['⏳', 'Tunda pupuk'],
+    NAUNGI: ['⛱️', 'Naungi'], PANEN: ['🧺', 'Panen'], CEK_PERANGKAT: ['🔧', 'Cek perangkat']
   };
   var IKON_JENIS = {
     SIRAM: "💧", TUNDA_SIRAM: "⏳", PUPUK: "🧪", TUNDA_PUPUK: "⏸️", NAUNGI: "⛱️", PANEN: "🧺", CEK_PERANGKAT: "🛠️",
@@ -31,156 +16,22 @@
 
   function el(tag, kelas, teks) {
     var e = document.createElement(tag);
-    if (kelas) {
-      e.className = kelas;
-    }
-    if (teks !== undefined && teks !== null) {
-      e.textContent = teks;
-    }
+    if (kelas) { e.className = kelas; }
+    if (teks !== undefined && teks !== null) { e.textContent = teks; }
     return e;
   }
-  function angka(n, digit) {
-    return n === null || n === undefined ? "-" : Number(n).toFixed(digit);
-  }
-  function waktu(iso) {
-    return iso ? iso.replace("T", " ").substring(11, 19) : "-";
-  }
-  function tampilkanGalat(pesan) {
-    elGalat.style.display = pesan ? "block" : "none";
-    elGalat.textContent = pesan || "";
-  }
+  function angka(n, d) { return n === null || n === undefined ? '-' : Number(n).toFixed(d); }
+  function jam(iso) { return iso ? iso.replace('T', ' ').substring(11, 19) : '-'; }
+  function galat(pesan) { var g = $('galat'); g.style.display = pesan ? 'block' : 'none'; g.textContent = pesan || ''; }
   function ambil(url, opsi) {
     return fetch(url, opsi).then(function (res) {
       if (!res.ok) {
-        return res
-          .json()
-          .catch(function () {
-            return {};
-          })
-          .then(function (b) {
-            throw new Error(b.pesan || "Server menjawab " + res.status);
-          });
+        return res.json().catch(function () { return {}; }).then(function (b) { throw new Error(b.pesan || ('Server menjawab ' + res.status)); });
       }
       return res.json();
     });
   }
 
-  // ---------- jam dan sapaan ----------
-  function perbaruiJam() {
-    var sekarang = new Date();
-    var jam = sekarang.getHours();
-    var sapa = jam < 11 ? "Selamat pagi" : jam < 15 ? "Selamat siang" : jam < 18 ? "Selamat sore" : "Selamat malam";
-    document.getElementById("sapa").textContent = sapa + " 👋";
-    document.getElementById("chip-waktu").textContent = "🕒 " + sekarang.toLocaleTimeString("id-ID");
-  }
-
-  // ---------- grafik mini kelembapan ----------
-  function sparkline(deret) {
-    var svgNs = "http://www.w3.org/2000/svg";
-    var svg = document.createElementNS(svgNs, "svg");
-    svg.setAttribute("class", "spark");
-    svg.setAttribute("viewBox", "0 0 200 38");
-    svg.setAttribute("preserveAspectRatio", "none");
-    svg.setAttribute("aria-hidden", "true");
-    if (deret.length < 2) { return svg; }
-    var lebar = 200, tinggi = 38, pad = 3;
-    var min = Math.min.apply(null, deret), maks = Math.max.apply(null, deret);
-    if (maks - min < 4) { var tengah = (maks + min) / 2; min = tengah - 2; maks = tengah + 2; }
-    var d = "";
-    deret.forEach(function (v, i) {
-      var x = (i / (deret.length - 1)) * lebar;
-      var y = tinggi - pad - ((v - min) / (maks - min)) * (tinggi - 2 * pad);
-      d += (i === 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1) + " ";
-    });
-    var area = document.createElementNS(svgNs, "path");
-    area.setAttribute("class", "area");
-    area.setAttribute("d", d + "L" + lebar + " " + tinggi + " L0 " + tinggi + " Z");
-    var garis = document.createElementNS(svgNs, "path");
-    garis.setAttribute("class", "garis");
-    garis.setAttribute("d", d);
-    svg.appendChild(area);
-    svg.appendChild(garis);
-    return svg;
-  }
-
-  function catatRiwayat(daftarBedeng) {
-    daftarBedeng.forEach(function (b) {
-      if (b.kelembapan === null || b.kelembapan === undefined) { return; }
-      var deret = riwayatNilai[b.id] || (riwayatNilai[b.id] = []);
-      deret.push(Number(b.kelembapan));
-      if (deret.length > MAKS_TITIK) { deret.shift(); }
-    });
-  }
-
-  // ---------- hero dan ringkasan ----------
-  function perbaruiHero(bedeng, rek) {
-    var berdata = bedeng.filter(function (b) { return b.status !== "BELUM_ADA_DATA"; });
-    var jumlah = function (s) { return berdata.filter(function (b) { return b.status === s; }).length; };
-    var optimal = jumlah("OPTIMAL"), waspada = jumlah("WASPADA"), kritis = jumlah("KRITIS");
-    var skorEl = document.getElementById("skor");
-    var cincin = document.getElementById("cincin");
-    var kalimat = document.getElementById("kalimat");
-
-    if (berdata.length === 0) {
-      skorEl.textContent = "–";
-      cincin.style.setProperty("--p", 0);
-      kalimat.textContent = bedeng.length === 0
-        ? "Belum ada bedeng bertanaman. Tambahkan bedeng dan tanaman untuk mulai memantau."
-        : "Sensor sedang membaca data pertama. Tunggu beberapa detik…";
-    } else {
-      // Skor: optimal = 100, waspada = 55, kritis = 10, dirata-rata
-      var skor = Math.round((optimal * 100 + waspada * 55 + kritis * 10) / berdata.length);
-      skorEl.textContent = skor;
-      cincin.style.setProperty("--p", skor);
-      if (kritis > 0) {
-        kalimat.textContent = kritis + " bedeng dalam kondisi kritis. Segera periksa dan lakukan tindakan.";
-      } else if (waspada > 0) {
-        kalimat.textContent = waspada + " bedeng perlu diwaspadai, sisanya aman.";
-      } else {
-        kalimat.textContent = "Semua bedeng dalam kondisi optimal. Kebun Anda sehat! 🎉";
-      }
-    }
-
-    var hujan = berdata.some(function (b) { return b.hujan; });
-    var suhu = rata(berdata.filter(function (b) { return b.suhu !== null; }).map(function (b) { return b.suhu; }));
-    var cuaca = document.getElementById("chip-cuaca");
-    cuaca.textContent = berdata.length === 0 ? "⛅ Cuaca: -" : (hujan ? "🌧️ Hujan" : "☀️ Tidak hujan") + (suhu !== null ? " · " + angka(suhu, 1) + "°C" : "");
-
-    // Sorotan: rekomendasi paling mendesak
-    var sorot = document.getElementById("sorotan");
-    var mendesak = rek.filter(function (r) { return r.prioritas === "KRITIS" || r.prioritas === "TINGGI"; });
-    if (mendesak.length > 0) {
-      var utama = mendesak[0];
-      document.getElementById("sorot-judul").textContent =
-        (IKON_JENIS[utama.jenis] || "") + " " + (LABEL_JENIS[utama.jenis] || utama.jenis) + " · " + utama.bedeng +
-        (mendesak.length > 1 ? "  (+" + (mendesak.length - 1) + " lainnya)" : "");
-      document.getElementById("sorot-isi").textContent = utama.alasan;
-      sorot.classList.add("tampil");
-    } else {
-      sorot.classList.remove("tampil");
-    }
-
-    // Kartu angka ringkas
-    var rataLembap = rata(berdata.filter(function (b) { return b.kelembapan !== null; }).map(function (b) { return b.kelembapan; }));
-    var totalAir = berdata.reduce(function (a, b) { return a + (b.kebutuhanAirLiter || 0); }, 0);
-    var data = [
-      { ikon: "🌱", judul: "Bedeng aktif", nilai: bedeng.length, ket: optimal + " optimal · " + waspada + " waspada" },
-      { ikon: "💧", judul: "Rata-rata kelembapan", nilai: rataLembap === null ? "-" : angka(rataLembap, 0) + "%", ket: "seluruh bedeng" },
-      { ikon: "🚰", judul: "Kebutuhan air", nilai: angka(totalAir, 1) + " L", ket: "estimasi per hari" },
-      { ikon: "🔔", judul: "Rekomendasi baru", nilai: rek.length, ket: mendesak.length + " mendesak" },
-      { ikon: "⚠️", judul: "Bedeng kritis", nilai: kritis, ket: kritis > 0 ? "butuh tindakan" : "tidak ada", sorot: kritis > 0 },
-    ];
-    elKpi.textContent = "";
-    data.forEach(function (d) {
-      var k = el("div", "k" + (d.sorot ? " sorot" : ""));
-      k.appendChild(el("span", null, d.ikon + " " + d.judul));
-      k.appendChild(el("b", null, String(d.nilai)));
-      k.appendChild(el("small", null, d.ket));
-      elKpi.appendChild(k);
-    });
-  }
-
-  // ---------- kartu bedeng ----------
   function kartuBedeng(b) {
     var kartu = el("article", "bedeng " + b.status);
     var judul = el("div", "judul");
@@ -211,62 +62,34 @@
     ideal.style.width =
       Math.max(0, Math.min(100, b.kelembapanMaks) - b.kelembapanMin) + "%";
     palang.appendChild(ideal);
-    if (b.kelembapan !== null && b.kelembapan !== undefined) {
-      var penanda = el("div", "penanda");
-      penanda.style.left = Math.max(0, Math.min(100, b.kelembapan)) + "%";
-      palang.appendChild(penanda);
+    if (b.kelembapan !== null) {
+      var p = el('div', 'penanda'); p.style.left = Math.max(0, Math.min(100, b.kelembapan)) + '%'; palang.appendChild(p);
     }
-    kartu.appendChild(palang);
-    var skala = el("div", "skala");
-    skala.appendChild(el("span", null, "0%"));
-    skala.appendChild(
-      el(
-        "span",
-        null,
-        "ideal " +
-          angka(b.kelembapanMin, 0) +
-          "–" +
-          angka(b.kelembapanMaks, 0) +
-          "%",
-      ),
-    );
-    skala.appendChild(el("span", null, "100%"));
-    kartu.appendChild(skala);
+    isi.appendChild(palang);
+    var skala = el('div', 'skala');
+    ['0%', 'ideal ' + angka(b.kelembapanMin, 0) + '–' + angka(b.kelembapanMaks, 0) + '%', '100%'].forEach(function (t) { skala.appendChild(el('span', null, t)); });
+    isi.appendChild(skala);
 
-    var grid = el("div", "angka");
-    [
-      ["Kelembapan", angka(b.kelembapan, 0) + "%"],
-      ["Suhu", angka(b.suhu, 1) + "°C"],
-      ["Cuaca", b.hujan ? "Hujan" : "Tidak hujan"],
-      ["Kebutuhan air", angka(b.kebutuhanAirLiter, 1) + " L"],
-      ["Diperbarui", waktu(b.waktu)],
-    ].forEach(function (p) {
-      var baris = el("div");
-      baris.appendChild(el("span", null, p[0] + " "));
-      baris.appendChild(el("b", null, p[1]));
-      grid.appendChild(baris);
-    });
-    kartu.appendChild(grid);
+    var chip = el('div', 'chip');
+    chip.appendChild(el('span', null, '🌡️ ' + angka(b.suhu, 1) + ' °C'));
+    chip.appendChild(el('span', null, b.hujan ? '🌧️ Hujan' : '☀️ Tidak hujan'));
+    chip.appendChild(el('span', null, '💧 ' + angka(b.kebutuhanAirLiter, 1) + ' L/hari'));
+    isi.appendChild(chip);
+    k.appendChild(isi);
 
-    var evaluasi = el("button", "sekunder", "Evaluasi sekarang");
-    evaluasi.style.marginTop = "12px";
-    evaluasi.addEventListener("click", function () {
-      evaluasi.disabled = true;
-      ambil("/api/rekomendasi/bedeng/" + b.id + "/buat", { method: "POST" })
-        .then(function () {
-          tampilkanGalat("");
-          muat();
-        })
-        .catch(function (e) {
-          evaluasi.disabled = false;
-          tampilkanGalat("Evaluasi gagal: " + e.message);
-        });
+    var kaki = el('div', 'kaki');
+    kaki.appendChild(el('span', null, 'Diperbarui ' + jam(b.waktu)));
+    var tombol = el('button', 'sekunder', 'Evaluasi sekarang');
+    tombol.addEventListener('click', function () {
+      tombol.disabled = true;
+      ambil('/api/rekomendasi/bedeng/' + b.id + '/buat', { method: 'POST' })
+        .then(function () { galat(''); muat(); })
+        .catch(function (e) { tombol.disabled = false; galat('Evaluasi gagal: ' + e.message); });
     });
-    kartu.appendChild(evaluasi);
-    return kartu;
+    kaki.appendChild(tombol); k.appendChild(kaki);
+    return k;
   }
 
-  // ---------- rekomendasi ----------
   function barisRekomendasi(r) {
     var baris = el("article", "rek");
     baris.appendChild(
@@ -296,68 +119,26 @@
   }
 
   function kirim(id, aksi, tombol) {
-    tombol.forEach(function (t) {
-      t.disabled = true;
-    });
-    ambil("/api/rekomendasi/" + id + "/" + aksi, { method: "POST" })
-      .then(function () {
-        tampilkanGalat("");
-        muat();
-      })
-      .catch(function (e) {
-        tombol.forEach(function (t) {
-          t.disabled = false;
-        });
-        tampilkanGalat("Tindakan gagal: " + e.message);
-      });
+    tombol.forEach(function (t) { t.disabled = true; });
+    ambil('/api/rekomendasi/' + id + '/' + aksi, { method: 'POST' })
+      .then(function () { galat(''); muat(); })
+      .catch(function (e) { tombol.forEach(function (t) { t.disabled = false; }); galat('Tindakan gagal: ' + e.message); });
   }
 
   // ---------- pemuatan data ----------
   function muat() {
-    Promise.all([ambil("/api/dashboard"), ambil("/api/rekomendasi")])
-      .then(function (hasil) {
-        var bedeng = hasil[0],
-          rek = hasil[1];
-        elBedeng.textContent = "";
-        if (bedeng.length === 0) {
-          elBedeng.appendChild(
-            el(
-              "p",
-              "kosong",
-              "Belum ada bedeng bertanaman. Tambahkan bedeng dan tanaman, lalu aktifkan simulasi.",
-            ),
-          );
-        }
-        bedeng.forEach(function (b) {
-          elBedeng.appendChild(kartuBedeng(b));
-        });
-
-        elRek.textContent = "";
-        if (rek.length === 0) {
-          elRek.appendChild(
-            el(
-              "p",
-              "kosong",
-              "Tidak ada rekomendasi baru. Semua bedeng dalam kondisi baik.",
-            ),
-          );
-        }
-        rek.forEach(function (r) {
-          elRek.appendChild(barisRekomendasi(r));
-        });
-
-        elInfo.textContent =
-          "Diperbarui otomatis tiap 5 detik. Terakhir: " +
-          new Date().toLocaleTimeString("id-ID");
-        tampilkanGalat("");
-      })
-      .catch(function (e) {
-        tampilkanGalat(
-          "Data tidak dapat dimuat: " +
-            e.message +
-            ". Coba lagi dalam beberapa detik.",
-        );
-      });
+    Promise.all([ambil('/api/dashboard'), ambil('/api/rekomendasi')]).then(function (h) {
+      var bedeng = h[0], rek = h[1];
+      statistik(bedeng, rek);
+      var gb = $('bedeng'); gb.textContent = '';
+      if (!bedeng.length) { gb.appendChild(el('p', 'kosong', 'Belum ada bedeng bertanaman. Tambahkan bedeng dan tanaman, lalu aktifkan simulasi.')); }
+      bedeng.forEach(function (b) { gb.appendChild(kartu(b)); });
+      var gr = $('rekomendasi'); gr.textContent = '';
+      if (!rek.length) { gr.appendChild(el('p', 'kosong', '✅ Tidak ada rekomendasi baru. Semua bedeng dalam kondisi baik.')); }
+      rek.forEach(function (r) { gr.appendChild(baris(r)); });
+      $('info').textContent = 'Diperbarui otomatis tiap 5 detik · terakhir ' + new Date().toLocaleTimeString('id-ID');
+      galat('');
+    }).catch(function (e) { galat('Data tidak dapat dimuat: ' + e.message + '. Coba lagi dalam beberapa detik.'); });
   }
 
   perbaruiJam();
