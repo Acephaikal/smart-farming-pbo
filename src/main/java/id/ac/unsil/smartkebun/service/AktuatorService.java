@@ -79,7 +79,7 @@ public class AktuatorService {
             .toList();
         for (AktuatorPenyiram a : semuaAktuator) {
             if (a.isDurasiTercapai(waktu)) {
-                logAktuatorRepository.save(a.matikan(SumberPemicu.MANUAL, waktu));
+                logAktuatorRepository.save(a.matikan(SumberPemicu.OTOMATIS, waktu));
                 perangkatRepository.save(a);
                 jumlah++;
             }
