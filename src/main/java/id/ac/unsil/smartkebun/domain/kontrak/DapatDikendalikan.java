@@ -2,12 +2,14 @@ package id.ac.unsil.smartkebun.domain.kontrak;
 
 import id.ac.unsil.smartkebun.domain.perangkat.LogAktuator;
 
-/** Kontrak: perangkat yang dapat dinyalakan/dimatikan (aktuator). */
+/** Kontrak untuk perangkat yang dapat dinyalakan dan dimatikan (ABSTRACTION via interface). */
 public interface DapatDikendalikan {
 
-    LogAktuator nyalakan(int menit);
+    /** Menyalakan perangkat selama {@code durasiMenit}; mengembalikan log aksi NYALA. */
+    LogAktuator nyalakan(int durasiMenit);
 
-    void matikan();
+    /** Mematikan perangkat; mengembalikan log aksi MATI. */
+    LogAktuator matikan();
 
     boolean isMenyala();
 }
