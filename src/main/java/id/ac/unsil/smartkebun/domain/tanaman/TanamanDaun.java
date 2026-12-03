@@ -2,18 +2,27 @@ package id.ac.unsil.smartkebun.domain.tanaman;
 
 import id.ac.unsil.smartkebun.domain.Bedeng;
 import id.ac.unsil.smartkebun.domain.KondisiLingkungan;
+import id.ac.unsil.smartkebun.domain.enums.JenisTindakan;
 import id.ac.unsil.smartkebun.domain.enums.Komoditas;
+import id.ac.unsil.smartkebun.domain.enums.Prioritas;
 import id.ac.unsil.smartkebun.domain.enums.StatusKondisi;
 import id.ac.unsil.smartkebun.domain.rekomendasi.Rekomendasi;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
-/** Bawang daun: BR-16 rekomendasi PANEN bertahap. */
 @Entity
 @DiscriminatorValue("DAUN")
 public class TanamanDaun extends Tanaman {
+
+    private static final double TANPA_FAKTOR_KOREKSI = 1.0;
+
+    private static final String PESAN_GENANGAN =
+            "Tanah terlalu basah dan menggenang. "
+                    + "Kurangi penyiraman agar akar tidak membusuk.";
 
     protected TanamanDaun() {
     }
@@ -22,28 +31,25 @@ public class TanamanDaun extends Tanaman {
         super(komoditas, tanggalTanam, bermulsa);
     }
 
-    /** BR-16: true bila HST melewati batas panen. */
     public boolean perluPanenBertahap(LocalDate hariIni) {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
-    }
-
-    @Override
-    public StatusKondisi evaluasiKondisi(KondisiLingkungan kondisi) {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        return hitungHst(hariIni) > getKomoditas().getHstPanen();
     }
 
     @Override
     public double hitungKebutuhanAir(KondisiLingkungan kondisi, double luasM2) {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        return hitungKebutuhanAirDasar(kondisi, luasM2, TANPA_FAKTOR_KOREKSI);
     }
 
     @Override
     public List<Rekomendasi> rekomendasiTindakan(KondisiLingkungan kondisi, Bedeng bedeng) {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
-    }
-
-    @Override
-    public int[] getJadwalPemupukanHst() {
-        throw new UnsupportedOperationException("Belum diimplementasikan");
+        List<Rekomendasi> hasil = new ArrayList<>();
+        if (kondisi.getKelembapanTanah() > getAmbangKelembapanMaks()) {
+            Prioritas prioritas = evaluasiKondisi(kondisi) == StatusKondisi.KRITIS
+                    ? Prioritas.TINGGI
+                    : Prioritas.SEDANG;
+            hasil.add(new Rekomendasi(bedeng, JenisTindakan.TUNDA_SIRAM, prioritas,
+                    PESAN_GENANGAN, kondisi.getWaktu()));
+        }
+        return hasil;
     }
 }
