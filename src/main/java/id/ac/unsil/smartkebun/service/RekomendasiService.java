@@ -68,7 +68,7 @@ public class RekomendasiService {
             AktuatorPenyiram aktuator = r.getBedeng().getAktuator()
                     .orElseThrow(() -> new AktuatorTidakTersediaException(
                             "belum ada aktuator pada " + r.getBedeng().getNama()));
-            int menit = aktuator.hitungDurasiMenit(r.getVolumeAirLiter());
+            int menit = Math.max(1, Math.min(aktuator.hitungDurasiMenit(r.getVolumeAirLiter()), AktuatorPenyiram.MAKS_DURASI_MENIT));
             aktuator.nyalakan(menit);
             keterangan = String.format("Aktuator dinyalakan %d menit untuk %.1f liter.",
                     menit, r.getVolumeAirLiter());

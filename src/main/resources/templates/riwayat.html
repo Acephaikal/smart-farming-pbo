@@ -4,33 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartKebun · Riwayat</title>
-<style>
-:root{--bg:#EDF1EC;--kartu:#FFFFFF;--teks:#1D2A23;--redup:#5B6B61;--garis:#CBD5CD;--aksen:#23553A;--kritis:#B3261E;--waspada:#B8791A;--ok:#2F7D4E}
-@media (prefers-color-scheme: dark){:root{--bg:#141B17;--kartu:#1D2722;--teks:#E7EEE9;--redup:#9DB0A4;--garis:#33423A;--aksen:#8FD3AB;--kritis:#F08A82;--waspada:#E3A94B;--ok:#6CC38E}}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--teks);line-height:1.5}
-header.atas{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;padding:20px clamp(16px,4vw,40px);border-bottom:1px solid var(--garis)}
-header.atas h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}
-nav a{margin-right:18px;text-decoration:none;font-weight:600;color:var(--redup)}
-nav a[aria-current="page"]{color:var(--teks);border-bottom:2px solid var(--aksen);padding-bottom:2px}
-main{padding:24px clamp(16px,4vw,40px) 48px;max-width:1180px;margin:0 auto}
-.filter{display:flex;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}
-select{font:inherit;padding:6px 10px;border:1px solid var(--garis);border-radius:6px;background:var(--kartu);color:var(--teks)}
-.tabel{overflow-x:auto;background:var(--kartu);border:1px solid var(--garis);border-radius:6px}
-table{border-collapse:collapse;width:100%;min-width:640px}
-th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--garis);vertical-align:top}
-th{font-size:.85rem;color:var(--redup)}
-tr:last-child td{border-bottom:0}
-.KRITIS{color:var(--kritis);font-weight:700}.TINGGI{color:var(--waspada);font-weight:700}
-.DITERAPKAN{color:var(--ok);font-weight:600}.DIABAIKAN{color:var(--redup)}
-#galat{display:none;color:var(--kritis);margin-bottom:12px}
-.kosong{padding:18px;color:var(--redup)}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
 <header class="atas">
-  <h1>SmartKebun</h1>
+  <a class="merek" href="/"><span class="logo">🌱</span><span><b>SmartKebun</b><small>Smart Farming Management</small></span></a>
   <nav aria-label="Menu utama">
     <a href="/">Dashboard</a>
     <a href="/riwayat" aria-current="page">Riwayat</a>
@@ -38,6 +17,8 @@ tr:last-child td{border-bottom:0}
   </nav>
 </header>
 <main>
+  <h2>📜 Riwayat tindakan</h2>
+  <div class="ringkas" id="ringkas"></div>
   <div class="filter">
     <label for="saring">Tampilkan status</label>
     <select id="saring">
@@ -45,6 +26,8 @@ tr:last-child td{border-bottom:0}
       <option value="DITERAPKAN">Diterapkan</option>
       <option value="DIABAIKAN">Diabaikan</option>
     </select>
+    <label for="cari">Cari</label>
+    <input type="search" id="cari" placeholder="bedeng, tindakan, alasan…">
   </div>
   <div id="galat" role="alert"></div>
   <div class="tabel">
@@ -55,34 +38,70 @@ tr:last-child td{border-bottom:0}
     <div id="kosong" class="kosong" hidden>Belum ada riwayat. Riwayat muncul setelah rekomendasi diterapkan atau diabaikan di dashboard.</div>
   </div>
 </main>
+<footer class="kaki">SmartKebun · UAS Pemrograman Berorientasi Objek · Universitas Siliwangi 2026</footer>
 <script>
 (function () {
   var isi = document.getElementById('isi');
   var kosong = document.getElementById('kosong');
   var galat = document.getElementById('galat');
   var saring = document.getElementById('saring');
+  var cari = document.getElementById('cari');
+  var ringkas = document.getElementById('ringkas');
   var data = [];
+
+  var LABEL = { SIRAM: '💧 Siram', TUNDA_SIRAM: '⏳ Tunda siram', PUPUK: '🧪 Pupuk', TUNDA_PUPUK: '⏸️ Tunda pupuk',
+                NAUNGI: '⛱️ Naungi', PANEN: '🧺 Panen', CEK_PERANGKAT: '🛠️ Cek perangkat' };
 
   function sel(teks, kelas) {
     var td = document.createElement('td');
     if (kelas) { td.className = kelas; }
-    td.textContent = teks;
+    td.textContent = teks === null || teks === undefined ? '' : teks;
+    return td;
+  }
+  function selBadge(teks, kelas) {
+    var td = document.createElement('td');
+    var s = document.createElement('span');
+    s.className = kelas;
+    s.textContent = teks;
+    td.appendChild(s);
     return td;
   }
   function waktu(iso) { return iso ? iso.replace('T', ' ').substring(0, 19) : ''; }
+  function chip(teks) {
+    var c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = teks;
+    ringkas.appendChild(c);
+  }
+
+  function gambarRingkasan() {
+    ringkas.textContent = '';
+    var terapkan = data.filter(function (r) { return r.status === 'DITERAPKAN'; }).length;
+    var abaikan = data.filter(function (r) { return r.status === 'DIABAIKAN'; }).length;
+    chip('🗂️ Total ' + data.length);
+    chip('✅ Diterapkan ' + terapkan);
+    chip('🙈 Diabaikan ' + abaikan);
+    if (data.length > 0) { chip('📈 Tingkat diterapkan ' + Math.round(terapkan * 100 / data.length) + '%'); }
+  }
 
   function gambar() {
     var pilih = saring.value;
-    var baris = data.filter(function (r) { return !pilih || r.status === pilih; });
+    var kata = cari.value.trim().toLowerCase();
+    var baris = data.filter(function (r) {
+      if (pilih && r.status !== pilih) { return false; }
+      if (!kata) { return true; }
+      return (r.bedeng + ' ' + r.jenis + ' ' + r.alasan + ' ' + (r.keterangan || '')).toLowerCase().indexOf(kata) >= 0;
+    });
     isi.textContent = '';
     kosong.hidden = baris.length > 0;
     baris.forEach(function (r) {
       var tr = document.createElement('tr');
       tr.appendChild(sel(waktu(r.waktu)));
       tr.appendChild(sel(r.bedeng));
-      tr.appendChild(sel(r.jenis.replace('_', ' ')));
-      tr.appendChild(sel(r.prioritas, r.prioritas));
-      tr.appendChild(sel(r.status, r.status));
+      tr.appendChild(sel(LABEL[r.jenis] || r.jenis));
+      tr.appendChild(selBadge(r.prioritas.toLowerCase(), 'prio ' + r.prioritas));
+      tr.appendChild(selBadge(r.status === 'DITERAPKAN' ? 'Diterapkan' : 'Diabaikan',
+                              'badge ' + (r.status === 'DITERAPKAN' ? 'text-bg-success' : 'text-bg-secondary')));
       tr.appendChild(sel(r.alasan));
       tr.appendChild(sel(r.keterangan));
       isi.appendChild(tr);
@@ -91,10 +110,11 @@ tr:last-child td{border-bottom:0}
 
   fetch('/api/rekomendasi/riwayat')
     .then(function (res) { if (!res.ok) { throw new Error('Server menjawab ' + res.status); } return res.json(); })
-    .then(function (json) { data = json; gambar(); })
+    .then(function (json) { data = json; gambarRingkasan(); gambar(); })
     .catch(function (e) { galat.style.display = 'block'; galat.textContent = 'Riwayat tidak dapat dimuat: ' + e.message + '. Pastikan aplikasi berjalan lalu muat ulang halaman.'; });
 
   saring.addEventListener('change', gambar);
+  cari.addEventListener('input', gambar);
 })();
 </script>
 </body>

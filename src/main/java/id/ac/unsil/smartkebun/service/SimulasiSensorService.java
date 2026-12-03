@@ -49,20 +49,24 @@ public class SimulasiSensorService {
     @Scheduled(fixedRate = 10000)
     public void jalankanSiklus() { jalankanSiklus(LocalDateTime.now(clock)); }
 
+    /**
+     * Satu siklus untuk semua bedeng. Daftar bedeng dimuat DI DALAM transaksi agar relasi lazy
+     * (tanaman, perangkat) tetap dapat diakses oleh evaluasi rekomendasi. Kegagalan satu bedeng
+     * ditangkap sendiri sehingga bedeng lain tetap diproses (NFR-03).
+     */
     public void jalankanSiklus(LocalDateTime waktu) {
-        List<Bedeng> semua;
         try {
-            semua = bedengRepository.findAll();
+            transaksi.executeWithoutResult(status -> {
+                for (Bedeng bedeng : bedengRepository.findAll()) {
+                    try {
+                        prosesBedeng(bedeng, waktu);
+                    } catch (RuntimeException e) {
+                        log.error("Bedeng '{}' gagal diproses: {}", bedeng.getNama(), e.getMessage(), e);
+                    }
+                }
+            });
         } catch (RuntimeException e) {
-            log.error("Gagal memuat daftar bedeng: {}", e.getMessage());
-            return;
-        }
-        for (Bedeng bedeng : semua) {
-            try {
-                transaksi.executeWithoutResult(status -> prosesBedeng(bedeng, waktu));
-            } catch (RuntimeException e) {
-                log.error("Bedeng '{}' gagal diproses: {}", bedeng.getNama(), e.getMessage(), e);
-            }
+            log.error("Siklus simulasi gagal: {}", e.getMessage(), e);
         }
     }
 

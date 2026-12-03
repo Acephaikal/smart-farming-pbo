@@ -43,7 +43,7 @@ public class RekomendasiEngine {
     }
 
     /** Kontrak 120 -> 117. Mengembalikan rekomendasi baru yang sudah tersimpan. */
-    @Transactional
+    @Transactional(noRollbackFor = RuntimeException.class)
     public List<Rekomendasi> evaluasiBedeng(Bedeng bedeng, KondisiLingkungan kondisi) {
         kondisiTerakhir.put(bedeng.getId(), kondisi);
 

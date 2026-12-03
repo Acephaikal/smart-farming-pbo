@@ -4,72 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmartKebun · Dashboard</title>
-<style>
-:root{
-  --bg:#EDF1EC; --kartu:#FFFFFF; --teks:#1D2A23; --redup:#5B6B61; --garis:#CBD5CD;
-  --ok:#2F7D4E; --ok-bg:#E1F1E7; --waspada:#B8791A; --waspada-bg:#FAEED6; --kritis:#B3261E; --kritis-bg:#F8DEDB;
-  --netral-bg:#E4E9E5; --pita:#BFDCC9; --aksen:#23553A;
-}
-@media (prefers-color-scheme: dark){
-  :root{
-    --bg:#141B17; --kartu:#1D2722; --teks:#E7EEE9; --redup:#9DB0A4; --garis:#33423A;
-    --ok:#6CC38E; --ok-bg:#1F3A2A; --waspada:#E3A94B; --waspada-bg:#3D2F14; --kritis:#F08A82; --kritis-bg:#41201D;
-    --netral-bg:#26322C; --pita:#2F5B41; --aksen:#8FD3AB;
-  }
-}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--teks);line-height:1.5}
-a{color:var(--aksen)}
-header.atas{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:baseline;justify-content:space-between;padding:20px clamp(16px,4vw,40px);border-bottom:1px solid var(--garis)}
-header.atas h1{margin:0;font-size:1.5rem;letter-spacing:-.01em}
-nav a{margin-right:18px;text-decoration:none;font-weight:600;color:var(--redup)}
-nav a[aria-current="page"]{color:var(--teks);border-bottom:2px solid var(--aksen);padding-bottom:2px}
-nav a:hover{color:var(--teks)}
-main{padding:24px clamp(16px,4vw,40px) 48px;max-width:1180px;margin:0 auto}
-h2{font-size:1.1rem;margin:0 0 12px}
-#info{color:var(--redup);font-size:.9rem;margin:0 0 20px}
-#galat{display:none;background:var(--kritis-bg);color:var(--kritis);border:1px solid var(--kritis);padding:10px 14px;border-radius:6px;margin-bottom:16px}
-.bedeng-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;margin-bottom:36px}
-.bedeng{background:var(--kartu);border:1px solid var(--garis);border-left:8px solid var(--garis);border-radius:6px;padding:16px}
-.bedeng.OPTIMAL{border-left-color:var(--ok)}
-.bedeng.WASPADA{border-left-color:var(--waspada)}
-.bedeng.KRITIS{border-left-color:var(--kritis)}
-.bedeng .judul{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.bedeng .judul strong{font-size:1.05rem}
-.status{font-size:.82rem;font-weight:700;padding:2px 10px;border-radius:99px}
-.status.OPTIMAL{background:var(--ok-bg);color:var(--ok)}
-.status.WASPADA{background:var(--waspada-bg);color:var(--waspada)}
-.status.KRITIS{background:var(--kritis-bg);color:var(--kritis)}
-.status.BELUM_ADA_DATA{background:var(--netral-bg);color:var(--redup)}
-.tanaman{color:var(--redup);font-size:.9rem;margin:2px 0 14px}
-.palang{position:relative;height:14px;border-radius:7px;background:var(--netral-bg);margin:6px 0 4px}
-.palang .ideal{position:absolute;top:0;bottom:0;background:var(--pita);border-radius:7px}
-.palang .penanda{position:absolute;top:-4px;width:4px;height:22px;background:var(--teks);border-radius:2px;transform:translateX(-2px)}
-.skala{display:flex;justify-content:space-between;font-size:.78rem;color:var(--redup)}
-.angka{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:12px;font-size:.92rem}
-.angka span{color:var(--redup)}
-.rek-daftar{display:grid;gap:10px}
-.rek{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:start;background:var(--kartu);border:1px solid var(--garis);border-radius:6px;padding:12px 14px}
-.prio{font-size:.78rem;font-weight:700;padding:2px 9px;border-radius:4px;white-space:nowrap}
-.prio.KRITIS{background:var(--kritis);color:#fff}
-.prio.TINGGI{background:var(--waspada-bg);color:var(--waspada)}
-.prio.SEDANG{background:var(--netral-bg);color:var(--teks)}
-.prio.RENDAH{background:var(--netral-bg);color:var(--redup)}
-.rek .isi b{display:block}
-.rek .isi small{color:var(--redup)}
-.aksi{display:flex;gap:8px;flex-wrap:wrap}
-button{font:inherit;font-weight:600;padding:6px 14px;border-radius:6px;border:1px solid var(--aksen);cursor:pointer;background:var(--aksen);color:#fff}
-button.sekunder{background:transparent;color:var(--aksen)}
-button:focus-visible{outline:3px solid var(--waspada);outline-offset:2px}
-button:disabled{opacity:.5;cursor:default}
-.kosong{color:var(--redup);padding:18px;border:1px dashed var(--garis);border-radius:6px;background:var(--kartu)}
-@media (max-width:560px){.rek{grid-template-columns:1fr}}
-</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B1%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
 <header class="atas">
-  <h1>SmartKebun</h1>
+  <a class="merek" href="/"><span class="logo">🌱</span><span><b>SmartKebun</b><small>Smart Farming Management</small></span></a>
   <nav aria-label="Menu utama">
     <a href="/" aria-current="page">Dashboard</a>
     <a href="/riwayat">Riwayat</a>
@@ -77,15 +17,40 @@ button:disabled{opacity:.5;cursor:default}
   </nav>
 </header>
 <main>
-  <p id="info">Memuat data kebun…</p>
+  <section class="hero" aria-label="Ringkasan kebun">
+    <div>
+      <div class="sapa" id="sapa">Selamat datang</div>
+      <h1>Kebun Pekarangan</h1>
+      <p id="kalimat">Memuat kondisi kebun…</p>
+      <div class="chips">
+        <span class="chip" id="chip-waktu">🕒 --:--:--</span>
+        <span class="chip" id="chip-cuaca">⛅ Cuaca: -</span>
+        <span class="chip" id="chip-live">🔄 Pembaruan tiap 5 dtk</span>
+      </div>
+    </div>
+    <div class="cincin" id="cincin" role="img" aria-label="Skor kesehatan kebun">
+      <div><b id="skor">–</b><small>kesehatan kebun</small></div>
+    </div>
+  </section>
+
   <div id="galat" role="alert"></div>
 
-  <h2>Kondisi bedeng</h2>
+  <div class="sorotan" id="sorotan" role="alert">
+    <div class="ikon" aria-hidden="true">🚨</div>
+    <div><b id="sorot-judul">Perlu perhatian</b><p id="sorot-isi"></p></div>
+  </div>
+
+  <section class="kpi" id="kpi" aria-label="Angka ringkas"></section>
+
+  <h2>🌿 Kondisi bedeng <span class="hitung" id="n-bedeng">0</span></h2>
   <section id="bedeng" class="bedeng-grid" aria-live="polite"></section>
 
-  <h2>Rekomendasi tindakan</h2>
+  <h2>💡 Rekomendasi tindakan <span class="hitung" id="n-rek">0</span></h2>
   <section id="rekomendasi" class="rek-daftar" aria-live="polite"></section>
+  <p id="info"></p>
 </main>
+<footer class="kaki">SmartKebun · UAS Pemrograman Berorientasi Objek · Universitas Siliwangi 2026</footer>
+<div class="toast" id="toast" role="status"></div>
 <script src="/js/dashboard.js"></script>
 </body>
 </html>
