@@ -1,8 +1,9 @@
 package id.ac.unsil.smartkebun.controller;
 
-import id.ac.unsil.smartkebun.domain.exception.SmartFarmException;
-import id.ac.unsil.smartkebun.service.AktuatorService;
-import id.ac.unsil.smartkebun.service.PenjadwalanService;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,9 +13,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import java.time.Clock;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import id.ac.unsil.smartkebun.domain.exception.SmartFarmException;
+import id.ac.unsil.smartkebun.service.AktuatorService;
+import id.ac.unsil.smartkebun.service.PenjadwalanService;
 
 /** Halaman Thymeleaf: panel aktuator, manajemen jadwal penyiraman, dan riwayat log. */
 @Controller
@@ -30,9 +31,6 @@ public class JadwalPageController {
         this.penjadwalanService = penjadwalanService;
         this.clock = clock;
     }
-
-    @GetMapping("/")
-    public String beranda() { return "redirect:/jadwal"; }
 
     @GetMapping("/jadwal")
     public String halaman(Model model) {
